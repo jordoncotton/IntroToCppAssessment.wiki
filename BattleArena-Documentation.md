@@ -442,7 +442,7 @@ public:
 };
 ```
 
-main.cpp
+### main.cpp
 ```cpp
 
 #include "Game.h"
