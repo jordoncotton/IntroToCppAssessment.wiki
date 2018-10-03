@@ -183,3 +183,289 @@
   - **Post-Conditions**: New Resolution is created, storing winner and loser
 
   - **Visibility**: Public
+
+# III. Source Code
+
+### Stack.cpp
+```cpp
+
+#include "Stack.h"
+/*Wraps Isempty to it only want to return the hero
+if it's not empty. Also this will be returning by putting
+hero on the top function.*/
+Hero& Stack::top()
+{
+	
+		return mData[mCount -1];
+	
+}
+
+/*If the stack is empty we can't remove anything otherwise
+we have removed that one thing that was on top.*/
+bool Stack::pop()
+{
+	
+	{
+		mCount = mCount - 1;
+		return true;
+	}
+	return false;
+}
+
+/*Will allow the console to push poopoo on to the stack
+and then add a hero to mData.*/
+bool Stack::push(Hero* IronMan)
+{
+	if (IsEmpty())
+	{
+
+		mData[mCount++] = *IronMan;
+		return true;
+	}
+	return false;
+}
+/*If the stack is empty then it will return counting as
+zero if not it will return false.*/
+bool Stack::IsEmpty()
+{
+	return (mCount == 0);
+}
+/*If the stack is full then it will return counting 20 if not
+it will return false.*/
+bool Stack::IsFull()
+{
+	return mCount == 20;
+	return false;
+}
+```
+
+### Stack.h
+```cpp
+
+#pragma once
+#include "Hero.h"
+/*This class will allow me to pop a player off the stack to win lose or fight,
+put a hero on top as a winner or loser, push a hero to fight, win or lose and
+count the random numbers of health and power in the hero.h.*/
+class Stack
+{
+private:
+	Hero mData[20];
+	int mCount;
+
+public:
+	Stack()
+	{
+		mCount = 0;
+	}
+	Hero& top();
+	bool pop();
+	bool push(Hero*);
+	bool IsEmpty();
+	bool IsFull();
+};
+```
+
+### Hero.cpp
+```cpp
+
+#include "Hero.h"
+
+/*Hero will fight and takedamage with power doing the attack
+and making the hero lose health after taking damage.*/
+void Hero::Fight(Hero&hero)
+{
+	hero.TakeDamage(mPower);
+}
+
+/*Will allow the console to keep the heros name constant
+and print there health && power to console. Print*/
+void Hero::HeroInfo()
+{
+	GetHealth();
+	GetPower();
+}
+
+/*If the hero is alive there health and power
+will be greater than zero returning true.*/
+bool Hero::IsAlive()
+{
+	if (mHealth > 0)
+	{
+		return true;
+	}
+	return false;
+	
+}
+
+/*The hero will take a certain amount of
+damage giving the hero a certain amount(random number)
+of health and power.*/
+void Hero::TakeDamage(int amount)
+{
+	mHealth -= amount;
+}
+
+/*The hero will get there health also where a random
+number will generate returning the health of the hero after the
+attacks and will generate a random number.*/
+int Hero::GetHealth()
+{
+	return mHealth;
+}
+
+/*Where the hero will get there power to attack and have strength
+and return the power of the hero and will generate a random number.*/
+int Hero::GetPower()
+{
+	return mPower;
+}
+/*This will allow me to Print out the heros health and power
+letting the player know how much health and power that hero
+has left.*/
+void Hero::PrintInfo()
+{
+	std::cout << "His health is: " << GetHealth() << std::endl;
+	std::cout << "His power is: " << GetPower() << std::endl;
+}
+
+const char* Hero::GetName()
+{
+	return mName;
+}
+
+Hero::Hero(const char* Name)
+{
+	mHealth = 100;
+	mPower = rand() % 20 + 1;
+	mName = Name;
+}
+
+Hero::Hero()
+{
+	mHealth = 100;
+	mPower = rand() % 20 + 1;
+}
+```
+
+### Hero.h
+```cpp
+
+#pragma once
+#include <iostream>
+#include <cstdlib>
+#include <ctime>
+/*This class hero will allow me to give the hero there health and
+power and a name. Allowing me to also have them fight, takedamage and
+print there info out in Hero.cpp (line 58) and main.cpp.*/
+class Hero
+{
+private:
+	int mHealth;
+	int mPower;
+	const char *mName;
+	
+public:
+	void Fight(Hero&);
+	void HeroInfo();
+	bool IsAlive();
+	void TakeDamage(int);
+	int GetHealth();
+	int GetPower();
+	void PrintInfo();
+	const char* GetName();
+	Hero(const char*);
+	Hero();
+};
+```
+
+### Game.cpp
+```cpp
+
+#include "Game.h"
+/*Two heros are placed into battle and are referenced
+to each other ti fight and print aout there health after
+they have fought.*/
+Hero Game::Battle(Hero&hc1, Hero&hb2)
+{
+	while (hc1.IsAlive() && hb2.IsAlive())
+	{
+		std::cout << "IronMan has " << hc1.GetHealth() << "Health" << std::endl;
+
+		std::cout << "CapTain DOODOO has " << hb2.GetHealth() << "Health" << std::endl;
+
+		hc1.Fight(hb2);
+
+		hb2.Fight(hc1);
+	}
+
+	/*Will tell if the first hero is alive
+	returning that hero for the player to use.*/
+	if (hc1.IsAlive())
+	{
+		std::cout << "IronMan Won!" << std::endl;
+		return hc1;
+	}
+
+	/*Else the hero is dead!*/
+	else
+	{
+		std::cout << "Hero is dead!" << std::endl;
+	}
+
+	/*Will tell if the second hero is alive
+	returning that hero for the player to use.*/
+	if (hb2.IsAlive())
+	{
+		std::cout << "CapTain DOODOO Won!" << std::endl;
+		return hb2;
+	}
+
+	/*Else the hero is dead!*/
+	else
+	{
+		std::cout << "Hero is dead!" << std::endl;
+	}
+}
+```
+
+### Game.h
+```cpp
+
+#pragma once
+#include "Stack.h"
+
+class Game
+{
+public:
+	Hero Battle(Hero&, Hero&);
+};
+```
+
+main.cpp
+```cpp
+
+#include "Game.h"
+/*Main will check and test and allow me to print everything in cpp so everthing will
+come out the way I want it too and able to fix whatever problem
+I have.*/
+int main()
+{
+	srand(time(NULL));
+	
+	Stack Marvels;
+	Stack DCUniverse;
+
+	Hero* hc1 = new Hero("IronMan");
+	Hero* hb2 = new Hero("CapTain DOODOO");
+
+	Marvels.push(hc1);
+	DCUniverse.push(hb2);
+
+	Game civilWar;
+	civilWar.Battle(Marvels.top(), DCUniverse.top());
+
+
+	system("pause");
+}
+```
